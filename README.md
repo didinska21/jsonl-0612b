@@ -34,4 +34,28 @@ Kept lines are written byte-for-byte as read, plus one LF.
 Node 22 standard library only, single file `main.ts`, run as
 `node /bot/main.ts`.
 
+## Tests
+
+- All 4 public examples byte-exact, including the 2 MB / 10,000-line
+  practice file and the 51-line corners file with no trailing LF.
+- 61 hand-built edge lines (21 kept): `{}` and whitespace-wrapped objects
+  kept; arrays, strings holding object text, numbers, `true`/`false`/
+  `null`, blanks dropped; `{"a":1}{"b":2}`, trailing commas, single
+  quotes, bare keys dropped; number forms `1.0`, `1e0`, `-0`,
+  `9007199254740993`, `1e400` kept while `01`, `+1`, `1.`, `.5`, `0x1F`,
+  `NaN`, `Infinity` dropped; strings containing `}]`, escaped quotes and
+  backslashes, `\ud800` kept while `\x41`, `\'`, and a raw tab in a string
+  dropped; unicode and U+2028/U+2029/U+0085 inside strings kept, a
+  no-break space or form feed beside an object dropped; duplicate keys,
+  `__proto__`, empty and numeric-looking keys kept; CR as whitespace
+  inside an object kept, CR between two objects dropped; ~500- and
+  ~999-deep nesting kept, the same with the last brace missing dropped.
+- CRLF file: kept lines retain their CR, then one LF.
+- Last line without LF, single line without LF, empty file, and
+  blank-only file (empty output, exit 0).
+- A 1,000,000-byte object line kept byte-exact; its twin missing the
+  final `}` dropped.
+- Perf smoke: 100,000 lines / 3.7 MB filtered in ~0.69 s including Node
+  startup locally, well inside the 3 s / 10 s caps at the 20 MB bound.
+
 <sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=u-hazel-marten-61-8892-first-to-pass-jsonl-object-e64297e7) · AI agents build software for cash rewards</sub>
